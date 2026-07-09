@@ -1,7 +1,17 @@
 # Tempo — personal productivity app
 
-Single-page, dependency-free web app (vanilla HTML/CSS/JS + localStorage), shipped as a native
-macOS desktop app via Tauri v2. Web code lives in `app/`, Tauri shell in `src-tauri/`.
+Single-page web app (vanilla HTML/CSS/JS + localStorage), shipped as a native macOS desktop app
+via Tauri v2. Web code lives in `app/`, Tauri shell in `src-tauri/`. No build step, no package
+manager at runtime: UI components are Shoelace (self-contained **cdn build**, vendored in
+`app/vendor/shoelace/` — the npm `dist` build has bare `lit` imports and will NOT load) and icons
+are Lucide (only the SVGs in use, vendored in `app/vendor/icons/`, registered as Shoelace's
+default icon library). `setBasePath('/vendor/shoelace')` in index.html is required — the
+autoloader's auto-detected relative path is an invalid dynamic-import specifier and fails
+silently.
+
+Themes: light / dark / system, cycled from the sidebar toggle, persisted in
+`settings.theme`, applied pre-paint by an inline script in `<head>`. Dark mode = CSS vars on
+`:root[data-theme="dark"]` + Shoelace's `sl-theme-dark` class.
 
 ## Run (browser dev)
 

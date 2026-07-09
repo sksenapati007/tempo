@@ -4,17 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tempo</title>
+<script>
+  // Apply saved theme before first paint to avoid a flash of the wrong theme.
+  // Modes: 'light' | 'dark' | 'system' (system follows prefers-color-scheme).
+  (function () {
+    var theme = 'light';
+    try {
+      var saved = JSON.parse(localStorage.getItem('tempo.data.v1') || '{}');
+      theme = (saved.settings && saved.settings.theme) || 'light';
+    } catch (e) { /* fall through to light */ }
+    var resolved = theme === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : theme;
+    document.documentElement.dataset.theme = resolved;
+    if (resolved === 'dark') document.documentElement.classList.add('sl-theme-dark');
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/shoelace/themes/light.css">
+<link rel="stylesheet" href="vendor/shoelace/themes/dark.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9200;</text></svg>">
+<script type="module">
+  // Absolute base path — the autoloader's auto-detected relative path is not a
+  // valid dynamic-import specifier, so components would silently never load.
+  import { setBasePath } from './vendor/shoelace/utilities/base-path.js';
+  import { registerIconLibrary } from './vendor/shoelace/utilities/icon-library.js';
+  setBasePath('/vendor/shoelace');
+  // Lucide (vendored, 18 icons) as the default Shoelace icon library.
+  registerIconLibrary('default', {
+    resolver: (name) => `/vendor/icons/${name}.svg`,
+    mutator: (svg) => svg.setAttribute('stroke-width', '2'),
+  });
+  await import('./vendor/shoelace/shoelace-autoloader.js');
+</script>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 
-<aside class="sidebar">
-  <a class="brand" href="#/today">Tempo<span class="brand-dot">.</span></a>
+<button id="sidebar-toggle" class="sidebar-toggle" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <a class="brand" href="#/today">Tempo<span class="brand-dot">.</span></a>
+    <sl-icon-button id="theme-toggle" name="moon" label="Toggle theme" class="theme-toggle"></sl-icon-button>
+  </div>
   <p class="brand-sub">your day, in rhythm</p>
 
   <nav class="nav">
@@ -43,15 +81,15 @@
       <h1 class="view-title">Tasks</h1>
     </header>
 
-    <form id="task-form" class="task-form" autocomplete="off">
-      <input type="text" id="task-title" placeholder="What needs doing?" required>
-      <input type="date" id="task-due" title="Due date">
-      <select id="task-priority" title="Priority">
-        <option value="low">Low</option>
-        <option value="med" selected>Med</option>
-        <option value="high">High</option>
-      </select>
-      <button type="submit" class="btn btn-accent">Add task</button>
+    <form id="task-form" class="task-form">
+      <sl-input id="task-title" placeholder="What needs doing?" required autocomplete="off" class="grow"></sl-input>
+      <sl-input id="task-due" type="date" title="Due date"></sl-input>
+      <sl-select id="task-priority" value="med" title="Priority">
+        <sl-option value="low">Low</sl-option>
+        <sl-option value="med">Med</sl-option>
+        <sl-option value="high">High</sl-option>
+      </sl-select>
+      <sl-button type="submit" variant="primary">Add task</sl-button>
     </form>
 
     <div class="task-filters" id="task-filters">
@@ -74,9 +112,9 @@
         <div class="cal-nav">
           <h2 id="cal-month-label" class="cal-month-label"></h2>
           <div class="cal-nav-btns">
-            <button id="cal-prev" class="btn btn-ghost" title="Previous month">&larr;</button>
-            <button id="cal-today" class="btn btn-ghost">Today</button>
-            <button id="cal-next" class="btn btn-ghost" title="Next month">&rarr;</button>
+            <sl-icon-button id="cal-prev" name="chevron-left" label="Previous month"></sl-icon-button>
+            <sl-button id="cal-today" size="small" pill>Today</sl-button>
+            <sl-icon-button id="cal-next" name="chevron-right" label="Next month"></sl-icon-button>
           </div>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
@@ -93,7 +131,9 @@
 
     <div class="notes-layout">
       <div class="notes-side">
-        <button id="note-new" class="btn btn-accent notes-new">+ New note</button>
+        <sl-button id="note-new" variant="primary" class="notes-new">
+          <sl-icon slot="prefix" name="plus"></sl-icon>New note
+        </sl-button>
         <div id="note-list" class="note-list"></div>
       </div>
       <div id="note-editor" class="note-editor"></div>

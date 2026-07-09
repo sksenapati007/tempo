@@ -19,7 +19,7 @@ function taskRowHtml(t) {
       <span class="task-title">${store.escapeHtml(t.title)}</span>
       <span class="task-meta">${taskMetaHtml(t)}</span>
       <span class="task-acts">
-        <button data-action="focus" title="Start focus session">&#9673;</button>
+        <sl-icon-button name="target" data-action="focus" label="Start focus session"></sl-icon-button>
       </span>
     </div>`;
 }

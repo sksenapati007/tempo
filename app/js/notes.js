@@ -1,9 +1,9 @@
 // notes.js — note list + editor with task linking and pinning.
 
 import * as store from './store.js';
+import { toast } from './ui.js';
 
 let selectedId = null;
-let savedFlash = false;
 
 function listHtml() {
   const { notes } = store.get();
@@ -35,21 +35,21 @@ function editorHtml() {
     .filter((t) => !t.done || t.id === note.taskId)
     .map(
       (t) =>
-        `<option value="${t.id}" ${t.id === note.taskId ? 'selected' : ''}>${store.escapeHtml(t.title)}</option>`
+        `<sl-option value="${t.id}">${store.escapeHtml(t.title)}</sl-option>`
     )
     .join('');
   return `
     <input class="ed-title" id="ed-title" value="${store.escapeHtml(note.title)}" placeholder="Note title">
     <textarea class="ed-body" id="ed-body" placeholder="Write…">${store.escapeHtml(note.body)}</textarea>
     <div class="ed-toolbar">
-      <button class="btn btn-accent" id="ed-save">Save</button>
-      <button class="btn btn-ghost" id="ed-pin">${note.pinned ? '&#9733; Pinned' : '&#9734; Pin'}</button>
-      <select id="ed-task" title="Link to task">
-        <option value="">— no linked task —</option>
+      <sl-button variant="primary" size="small" id="ed-save">Save</sl-button>
+      <sl-button size="small" id="ed-pin" ${note.pinned ? 'variant="primary" outline' : ''}>
+        <sl-icon slot="prefix" name="star"></sl-icon>${note.pinned ? 'Pinned' : 'Pin'}
+      </sl-button>
+      <sl-select id="ed-task" placeholder="— no linked task —" clearable value="${note.taskId || ''}" size="small">
         ${taskOptions}
-      </select>
-      ${savedFlash ? '<span class="ed-saved">saved &#10003;</span>' : ''}
-      <button class="ed-del" id="ed-del">Delete note</button>
+      </sl-select>
+      <sl-button size="small" variant="text" class="ed-del" id="ed-del">Delete note</sl-button>
     </div>`;
 }
 
@@ -61,16 +61,12 @@ export function render() {
 function saveCurrent() {
   const note = store.get().notes.find((n) => n.id === selectedId);
   if (!note) return;
-  savedFlash = true;
   store.updateNote(selectedId, {
     title: document.getElementById('ed-title').value.trim() || 'Untitled',
     body: document.getElementById('ed-body').value,
     taskId: document.getElementById('ed-task').value || null,
   });
-  setTimeout(() => {
-    savedFlash = false;
-    render();
-  }, 1600);
+  toast('Note saved', 'success');
 }
 
 export function init() {
@@ -89,11 +85,13 @@ export function init() {
   });
 
   document.getElementById('note-editor').addEventListener('click', (e) => {
-    if (e.target.id === 'ed-save') saveCurrent();
-    else if (e.target.id === 'ed-pin') {
+    const btn = e.target.closest('#ed-save, #ed-pin, #ed-del');
+    if (!btn) return;
+    if (btn.id === 'ed-save') saveCurrent();
+    else if (btn.id === 'ed-pin') {
       const note = store.get().notes.find((n) => n.id === selectedId);
       if (note) store.updateNote(selectedId, { pinned: !note.pinned });
-    } else if (e.target.id === 'ed-del') {
+    } else if (btn.id === 'ed-del') {
       store.deleteNote(selectedId);
       selectedId = null;
       render();

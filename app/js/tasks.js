@@ -30,15 +30,15 @@ function rowHtml(task) {
     return `
       <div class="task-row" data-id="${task.id}">
         <form class="task-edit-form" data-id="${task.id}">
-          <input type="text" name="title" value="${store.escapeHtml(task.title)}" required>
-          <input type="date" name="dueDate" value="${task.dueDate || ''}">
-          <select name="priority">
-            <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low</option>
-            <option value="med" ${task.priority === 'med' ? 'selected' : ''}>Med</option>
-            <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High</option>
-          </select>
-          <button type="submit" class="btn btn-accent">Save</button>
-          <button type="button" class="btn btn-ghost" data-action="cancel-edit">Cancel</button>
+          <sl-input name="title" value="${store.escapeHtml(task.title)}" required></sl-input>
+          <sl-input name="dueDate" type="date" value="${task.dueDate || ''}"></sl-input>
+          <sl-select name="priority" value="${task.priority}">
+            <sl-option value="low">Low</sl-option>
+            <sl-option value="med">Med</sl-option>
+            <sl-option value="high">High</sl-option>
+          </sl-select>
+          <sl-button type="submit" variant="primary" size="small">Save</sl-button>
+          <sl-button type="button" size="small" data-action="cancel-edit">Cancel</sl-button>
         </form>
       </div>`;
   }
@@ -48,10 +48,10 @@ function rowHtml(task) {
       <span class="task-title">${store.escapeHtml(task.title)}</span>
       <span class="task-meta">${taskMetaHtml(task)}</span>
       <span class="task-acts">
-        <button data-action="focus" title="Start focus session">&#9673; Focus</button>
-        <button data-action="note" title="${task.noteId ? 'Open linked note' : 'Create linked note'}">&#9998; Note</button>
-        <button data-action="edit" title="Edit">Edit</button>
-        <button class="act-del" data-action="delete" title="Delete">&times;</button>
+        <sl-icon-button name="target" data-action="focus" label="Start focus session"></sl-icon-button>
+        <sl-icon-button name="notebook-pen" data-action="note" label="${task.noteId ? 'Open linked note' : 'Create linked note'}"></sl-icon-button>
+        <sl-icon-button name="pencil" data-action="edit" label="Edit"></sl-icon-button>
+        <sl-icon-button name="trash-2" class="act-del" data-action="delete" label="Delete"></sl-icon-button>
       </span>
     </div>`;
 }
@@ -98,15 +98,18 @@ function openOrCreateNote(task) {
 export function init() {
   document.getElementById('task-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const title = document.getElementById('task-title').value.trim();
+    const titleEl = document.getElementById('task-title');
+    const title = titleEl.value.trim();
     if (!title) return;
     store.addTask({
       title,
       dueDate: document.getElementById('task-due').value || null,
       priority: document.getElementById('task-priority').value,
     });
-    e.target.reset();
-    document.getElementById('task-title').focus();
+    titleEl.value = '';
+    document.getElementById('task-due').value = '';
+    document.getElementById('task-priority').value = 'med';
+    titleEl.focus();
   });
 
   document.getElementById('task-filters').addEventListener('click', (e) => {
@@ -141,9 +144,9 @@ export function init() {
     e.preventDefault();
     const id = form.dataset.id;
     store.updateTask(id, {
-      title: form.elements.title.value.trim() || 'Untitled task',
-      dueDate: form.elements.dueDate.value || null,
-      priority: form.elements.priority.value,
+      title: form.querySelector('[name=title]').value.trim() || 'Untitled task',
+      dueDate: form.querySelector('[name=dueDate]').value || null,
+      priority: form.querySelector('[name=priority]').value,
     });
     editingId = null;
     render();

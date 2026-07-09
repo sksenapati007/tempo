@@ -44,9 +44,10 @@ function renderGrid() {
     const shown = items.slice(0, 3).join('');
     const more = items.length > 3 ? `<span class="cell-more">+${items.length - 3} more</span>` : '';
     html += `
-      <button class="cal-cell ${other ? 'is-other' : ''} ${ds === today ? 'is-today' : ''} ${ds === selectedDate ? 'is-selected' : ''}"
+      <button class="cal-cell ${other ? 'is-other' : ''} ${ds === today ? 'is-today' : ''} ${ds === selectedDate ? 'is-selected' : ''} ${items.length ? 'has-items' : ''}"
         data-date="${ds}">
         <span class="cell-num">${d.getDate()}</span>
+        <span class="cell-dot"></span>
         ${shown}${more}
       </button>`;
   }
@@ -69,7 +70,7 @@ function renderDayPanel() {
         <div class="day-item" data-event-id="${e.id}">
           ${e.time ? `<span class="di-time">${e.time}</span>` : ''}
           <span class="di-title">${store.escapeHtml(e.title)}</span>
-          <button data-day-action="del-event" title="Delete event">&times;</button>
+          <sl-icon-button name="x" data-day-action="del-event" label="Delete event"></sl-icon-button>
         </div>`).join('')
     : '<p class="day-empty">No events.</p>';
 
@@ -99,10 +100,10 @@ function renderDayPanel() {
       ${eventsHtml}
       <form class="day-add-form" id="day-event-form">
         <div class="row">
-          <input type="text" name="title" placeholder="New event…" required>
-          <input type="time" name="time">
+          <sl-input name="title" placeholder="New event…" required></sl-input>
+          <sl-input name="time" type="time"></sl-input>
         </div>
-        <button type="submit" class="btn btn-ghost">+ Add event</button>
+        <sl-button type="submit" size="small">+ Add event</sl-button>
       </form>
     </div>
     <div class="day-panel-sec">
@@ -110,9 +111,9 @@ function renderDayPanel() {
       ${tasksHtml}
       <form class="day-add-form" id="day-task-form">
         <div class="row">
-          <input type="text" name="title" placeholder="New task due this day…" required>
+          <sl-input name="title" placeholder="New task due this day…" required></sl-input>
         </div>
-        <button type="submit" class="btn btn-ghost">+ Add task</button>
+        <sl-button type="submit" size="small">+ Add task</sl-button>
       </form>
     </div>
     <div class="day-panel-sec">
@@ -174,13 +175,13 @@ export function init() {
   panel.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target;
-    const title = form.elements.title.value.trim();
+    const titleEl = form.querySelector('[name=title]');
+    const title = titleEl.value.trim();
     if (!title) return;
     if (form.id === 'day-event-form') {
-      store.addEvent({ title, date: selectedDate, time: form.elements.time.value || null });
+      store.addEvent({ title, date: selectedDate, time: form.querySelector('[name=time]').value || null });
     } else if (form.id === 'day-task-form') {
       store.addTask({ title, dueDate: selectedDate });
     }
-    form.reset();
   });
 }

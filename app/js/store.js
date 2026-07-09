@@ -8,7 +8,7 @@ function defaults() {
     events: [],
     notes: [],
     sessions: [],
-    settings: { focusMinutes: 25, breakMinutes: 5 },
+    settings: { focusMinutes: 25, breakMinutes: 5, theme: 'light' },
   };
 }
 

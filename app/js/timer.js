@@ -2,6 +2,7 @@
 // Completed focus phases are logged as sessions in the store.
 
 import * as store from './store.js';
+import { toast } from './ui.js';
 
 const state = {
   phase: 'idle', // 'idle' | 'focus' | 'break'
@@ -45,8 +46,10 @@ function tick() {
 
 function finishPhase() {
   if (state.phase === 'focus') {
-    store.addSession({ taskId: state.taskId, minutes: Math.round(state.total / 60) });
+    const minutes = Math.round(state.total / 60);
+    store.addSession({ taskId: state.taskId, minutes });
     beep();
+    toast(`${minutes}m focus session logged`, 'success');
     const breakMin = store.get().settings.breakMinutes;
     state.phase = 'break';
     state.total = breakMin * 60;
@@ -54,6 +57,7 @@ function finishPhase() {
     state.running = true;
   } else if (state.phase === 'break') {
     beep();
+    toast('Break over — back at it', 'primary');
     stop();
   }
 }
@@ -111,6 +115,10 @@ function fmt(sec) {
 const RING_R = 24;
 const RING_C = 2 * Math.PI * RING_R;
 
+// Key of the last full render; when only the countdown changed we update
+// text/ring in place instead of rebuilding the DOM every second.
+let lastKey = null;
+
 function render() {
   const el = document.getElementById('timer-widget');
   if (!el) return;
@@ -119,9 +127,18 @@ function render() {
   const task = state.taskId ? tasks.find((t) => t.id === state.taskId) : null;
   const progress = state.total > 0 ? state.remaining / state.total : 0;
   const dashOffset = RING_C * (1 - progress);
+  const display = state.phase === 'idle' ? fmt(state.preset * 60) : fmt(state.remaining);
+
+  const key = [state.phase, state.running, state.preset, task?.title || '', settings.breakMinutes].join('|');
+  if (key === lastKey && el.querySelector('.timer-card')) {
+    el.querySelector('#timer-time').textContent = display;
+    el.querySelector('.ring-fg').setAttribute('stroke-dashoffset', dashOffset);
+    return;
+  }
+  lastKey = key;
+
   const phaseLabel =
     state.phase === 'idle' ? 'Focus timer' : state.phase === 'focus' ? 'Focusing' : 'Break';
-  const display = state.phase === 'idle' ? fmt(state.preset * 60) : fmt(state.remaining);
 
   const presets = [15, 25, 50]
     .map(
