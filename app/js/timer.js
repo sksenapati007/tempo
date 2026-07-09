@@ -13,6 +13,11 @@ const state = {
   preset: 25, // focus minutes
 };
 
+// Wall-clock deadline (epoch ms) while running. The countdown is recomputed
+// from this on every tick, so timer throttling in hidden windows (menu bar
+// mode) can't drift the session — at worst the display updates late.
+let deadline = null;
+
 let intervalId = null;
 
 function beep() {
@@ -39,7 +44,7 @@ function setInterval_() {
 
 function tick() {
   if (!state.running) return;
-  state.remaining -= 1;
+  state.remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   if (state.remaining <= 0) finishPhase();
   render();
 }
@@ -55,6 +60,7 @@ function finishPhase() {
     state.total = breakMin * 60;
     state.remaining = state.total;
     state.running = true;
+    deadline = Date.now() + state.total * 1000;
   } else if (state.phase === 'break') {
     beep();
     toast('Break over — back at it', 'primary');
@@ -69,6 +75,7 @@ export function start({ taskId = null, minutes = null } = {}) {
   state.total = state.preset * 60;
   state.remaining = state.total;
   state.running = true;
+  deadline = Date.now() + state.total * 1000;
   setInterval_();
   render();
 }
@@ -81,6 +88,7 @@ export function pause() {
 export function resume() {
   if (state.phase === 'idle') return;
   state.running = true;
+  deadline = Date.now() + state.remaining * 1000;
   render();
 }
 
@@ -90,6 +98,7 @@ export function stop() {
   state.taskId = null;
   state.remaining = 0;
   state.total = 0;
+  deadline = null;
   clearInterval(intervalId);
   intervalId = null;
   render();
@@ -115,6 +124,21 @@ function fmt(sec) {
 const RING_R = 24;
 const RING_C = 2 * Math.PI * RING_R;
 
+// ---- macOS menu bar (Tauri tray) sync — no-op in the browser ----
+
+const tauri = typeof window !== 'undefined' ? window.__TAURI__ : undefined;
+
+function syncTray() {
+  if (!tauri) return;
+  const title =
+    state.phase === 'idle'
+      ? ''
+      : `${state.phase === 'break' ? '☕' : state.running ? '◉' : '⏸'} ${fmt(state.remaining)}`;
+  tauri.core
+    .invoke('update_tray', { title, phase: state.phase, running: state.running })
+    .catch(() => {});
+}
+
 // Key of the last full render; when only the countdown changed we update
 // text/ring in place instead of rebuilding the DOM every second.
 let lastKey = null;
@@ -133,9 +157,11 @@ function render() {
   if (key === lastKey && el.querySelector('.timer-card')) {
     el.querySelector('#timer-time').textContent = display;
     el.querySelector('.ring-fg').setAttribute('stroke-dashoffset', dashOffset);
+    syncTray();
     return;
   }
   lastKey = key;
+  syncTray();
 
   const phaseLabel =
     state.phase === 'idle' ? 'Focus timer' : state.phase === 'focus' ? 'Focusing' : 'Break';
@@ -192,6 +218,19 @@ export function init() {
     else if (cmd === 'stop') stop();
     else if (cmd === 'skip') skip();
   });
+
+  // Quick timer controls from the macOS menu bar (Tauri tray menu).
+  if (tauri) {
+    tauri.event.listen('tray-cmd', ({ payload }) => {
+      if (payload === 'focus15') start({ minutes: 15 });
+      else if (payload === 'focus25') start({ minutes: 25 });
+      else if (payload === 'focus50') start({ minutes: 50 });
+      else if (payload === 'pause') (state.running ? pause : resume)();
+      else if (payload === 'skip') skip();
+      else if (payload === 'stop') stop();
+    });
+  }
+
   render();
 }
 
@@ -203,6 +242,7 @@ export const _debug = {
   fastForward(seconds = 1) {
     if (state.phase === 'idle') return;
     state.remaining = seconds;
+    deadline = Date.now() + seconds * 1000;
     render();
   },
 };

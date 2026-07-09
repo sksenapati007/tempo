@@ -76,6 +76,13 @@ Open **01 Today**: due & overdue tasks (checkable in place), today's events, pin
 ### Theme
 Click the icon at the top of the sidebar to cycle **light ☀ → dark ☾ → system 🖥**. System mode follows your OS appearance live. The choice is remembered.
 
+### Menu bar mode (macOS app)
+Tempo lives in your menu bar as a small timer glyph:
+
+- While a session runs, the menu bar shows a **live countdown** — `◉ 24:58` focusing, `⏸` paused, `☕` on break.
+- Click the icon for quick controls: **Start focus (25/15/50 min)**, **Pause/Resume**, **Skip phase**, **Stop timer**, **Open Tempo**, **Quit**.
+- **Closing the window doesn't quit** — Tempo keeps running in the menu bar and the timer keeps counting (it's wall-clock based, so a hidden window can't drift it). Reopen from the menu bar (*Open Tempo*) or by clicking the dock icon. Actually quit via the menu bar → *Quit Tempo*.
+
 ## Development
 
 See [CLAUDE.md](CLAUDE.md) for architecture and conventions, and `docs/superpowers/specs/` for the original design spec. The gist:

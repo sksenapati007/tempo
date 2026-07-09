@@ -13,6 +13,13 @@ Themes: light / dark / system, cycled from the sidebar toggle, persisted in
 `settings.theme`, applied pre-paint by an inline script in `<head>`. Dark mode = CSS vars on
 `:root[data-theme="dark"]` + Shoelace's `sl-theme-dark` class.
 
+Menu bar mode (macOS): tray icon with live countdown title + quick controls, built in
+`src-tauri/src/main.rs` (tauri features `tray-icon`, `image-png`; `withGlobalTauri` in config).
+JS↔Rust wiring lives in `app/js/timer.js`: `syncTray()` invokes the `update_tray` command each
+tick; tray menu clicks arrive as `tray-cmd` events. Window close is intercepted → hide (app keeps
+running in the tray); quit only from the tray menu. The countdown is wall-clock-deadline based —
+do NOT change it back to decrement-per-tick; hidden windows throttle timers and would drift.
+
 ## Run (browser dev)
 
 ```bash
