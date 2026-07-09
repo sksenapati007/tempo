@@ -1,1 +1,1 @@
-{}
+{"default":{"identifier":"default","description":"Main window: core APIs (events for tray commands, window, etc.)","local":true,"windows":["main"],"permissions":["core:default"]}}
