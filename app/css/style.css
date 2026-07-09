@@ -242,7 +242,7 @@ body.sidebar-open .sidebar-toggle span:nth-child(3) { transform: translateY(-6px
 
 /* ————— Main / views ————— */
 
-.main { flex: 1; min-width: 0; padding: 44px 52px 80px; max-width: 1160px; }
+.main { flex: 1; min-width: 0; padding: 44px 52px 80px; }
 
 .view { display: none; }
 .view.is-active { display: block; animation: viewIn 0.35s ease both; }
@@ -431,10 +431,12 @@ body.sidebar-open .sidebar-toggle span:nth-child(3) { transform: translateY(-6px
 .day-item.is-done .di-check { background: var(--olive); border-color: var(--olive); color: #fff; }
 
 .day-add-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.day-add-form .row { display: flex; gap: 6px; }
+.day-add-form .row { display: flex; gap: 6px; flex-wrap: wrap; }
 .day-add-form sl-input { --sl-input-height-medium: 38px; font-size: 13px; }
-.day-add-form sl-input[name="title"] { flex: 1; }
-.day-add-form sl-input[type="time"] { width: 108px; }
+.day-add-form sl-input[name="title"] { flex: 1 1 140px; min-width: 0; }
+.day-add-form sl-input[type="time"] { flex: 0 1 auto; width: 122px; min-width: 0; }
+.day-add-form sl-input[type="time"]::part(base) { overflow: hidden; }
+.day-add-form sl-input[type="time"]::part(input) { min-width: 0; width: 100%; }
 .day-add-form sl-button { align-self: flex-start; }
 .day-empty { color: var(--ink-faint); font-size: 12.5px; font-style: italic; }
 
@@ -517,6 +519,8 @@ body.sidebar-open .sidebar-toggle span:nth-child(3) { transform: translateY(-6px
 }
 
 .today-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+/* nowrap/ellipsis content (note previews, chips) must not inflate grid tracks */
+.today-cols > *, .notes-layout > *, .cal-layout > * { min-width: 0; }
 .today-sec h3 {
   font-family: var(--font-mono); font-size: 11px;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint);
