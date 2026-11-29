@@ -2,6 +2,7 @@
 name = "tempo"
 version = "1.0.0"
 description = "Tempo — your day, in rhythm"
+license = "AGPL-3.0-only"
 edition = "2021"
 
 [build-dependencies]

@@ -1,0 +1,10 @@
+Tempo
+Copyright (c) 2026 Shubhendu Kumar Senapati.
+Licensed under the GNU Affero General Public License v3.0 only (AGPL-3.0-only); see LICENSE.
+
+This project includes third-party work, vendored unmodified:
+
+- Shoelace 2.20.1 (MIT), Copyright (c) 2020 A Beautiful Site, LLC. https://shoelace.style
+  Self-contained CDN build in app/vendor/shoelace. Licence text: app/vendor/shoelace/LICENSE.md.
+- Lucide icons, lucide-static 1.24.0 (ISC), Copyright (c) Lucide Icons and Contributors. https://lucide.dev
+  The SVGs in use, in app/vendor/icons. Licence text: app/vendor/icons/LICENSE.

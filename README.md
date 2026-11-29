@@ -90,3 +90,15 @@ See [CLAUDE.md](CLAUDE.md) for architecture and conventions, and `docs/superpowe
 - `app/` — the entire web app. `js/store.js` owns state (localStorage + pub/sub); each feature is one module that re-renders from state.
 - `app/vendor/` — Shoelace (self-contained CDN build) and the 19 Lucide icons in use. No package manager, no build step.
 - `src-tauri/` — the native shell. `npx @tauri-apps/cli build` produces the `.app` and `.dmg`.
+
+## Licence
+
+[GNU AGPL v3.0](LICENSE) (AGPL-3.0-only). In short:
+
+- You can read, run, study, modify and share this code.
+- If you share a modified version, or run one as a service other people use over a network, you must publish your full
+  source code under the same licence.
+- Contributions are welcome. By opening a pull request you agree that your contribution is licensed under AGPL-3.0-only.
+
+Copyright (c) 2026 Shubhendu Kumar Senapati. Third-party parts (Shoelace, MIT; Lucide icons, ISC) keep their own
+licences, listed in [NOTICE](NOTICE).
